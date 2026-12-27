@@ -1,5 +1,12 @@
 # Ordaris Runtime (`v1.0.0-demo`) — Enterprise Governed AI Agent, Hybrid RAG & Workflow Runtime
 
+
+
+
+https://github.com/user-attachments/assets/7cd80eb7-cd62-40e0-9d44-458ede0721e5
+
+
+
 > ### 🌐 Live Hosted Deployment (Render Public Evaluation Sandbox)
 >
 > - **Interactive Operator Console (8-Persona Multi-Tenant Sandbox)**: **[https://ordaris-runtime.onrender.com](https://ordaris-runtime.onrender.com)**
