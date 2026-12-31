@@ -5,21 +5,29 @@ FROM node:22-slim
 
 WORKDIR /app
 
-# Copy package manifests first for layer caching
-COPY package.json .npmrc* ./
+# Enable pnpm 10 to enforce exact lockfile reproducibility via pnpm-lock.yaml
+RUN corepack enable && corepack prepare pnpm@10 --activate
 
-# Install dependencies
-RUN npm install --legacy-peer-deps --no-audit --no-fund
+# Copy package manifests first for layer caching
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* .npmrc* ./
+
+# Install dependencies strictly from pnpm-lock.yaml
+RUN pnpm install --frozen-lockfile
 
 # Copy application source
 COPY . .
 
 # Build static Vite frontend (dist/), bundled backend (dist/server.js), and pre-seeded PGlite DB (dist/ordaris-db)
-RUN npm run build
+RUN pnpm run build
 
-# Prepare writable local-first PGlite & upload directories (supports non-root UID 1000 on Hugging Face Spaces)
-RUN mkdir -p /app/.local/ordaris-db /app/.local/uploads /app/.local/logs && \
-    chmod -R 777 /app/.local /app/dist
+# Prepare writable local-first PGlite & upload directories for non-root `node` user only
+# (keeps compiled server bundle read-only to non-root runtime user)
+RUN mkdir -p /app/.local/ordaris-db /app/.local/uploads /app/.local/logs /app/dist/ordaris-db && \
+    chown -R node:node /app/.local /app/dist/ordaris-db && \
+    chmod -R 755 /app/dist && \
+    chmod -R 700 /app/.local /app/dist/ordaris-db
+
+USER node
 
 ENV NODE_ENV=production
 ENV SERVE_STATIC=true

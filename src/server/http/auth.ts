@@ -567,8 +567,8 @@ export function registerAuthRoutes(app: Express, deps: AuthRoutesDeps): void {
         if (
           !code ||
           !verifiedState ||
-          (cookies.ordaris_oauth_state &&
-            cookies.ordaris_oauth_state !== stateParam)
+          !cookies.ordaris_oauth_state ||
+          !timingSafeStringMatch(cookies.ordaris_oauth_state, stateParam)
         ) {
           sendProblemDetails(
             res,
@@ -581,21 +581,40 @@ export function registerAuthRoutes(app: Express, deps: AuthRoutesDeps): void {
           return;
         }
 
-        const tokenRes = await fetch(
-          'https://github.com/login/oauth/access_token',
-          {
-            method: 'POST',
-            headers: {
-              accept: 'application/json',
-              'content-type': 'application/json',
-            },
-            body: JSON.stringify({
-              client_id: clientId,
-              client_secret: clientSecret,
-              code,
-            }),
-          }
-        );
+        let tokenRes: globalThis.Response;
+        try {
+          tokenRes = await fetch(
+            'https://github.com/login/oauth/access_token',
+            {
+              method: 'POST',
+              headers: {
+                accept: 'application/json',
+                'content-type': 'application/json',
+              },
+              body: JSON.stringify({
+                client_id: clientId,
+                client_secret: clientSecret,
+                code,
+              }),
+              signal: AbortSignal.timeout(10_000),
+            }
+          );
+        } catch (fetchErr) {
+          const isTimeout =
+            fetchErr instanceof Error &&
+            (fetchErr.name === 'TimeoutError' || fetchErr.name === 'AbortError');
+          sendProblemDetails(
+            res,
+            getReqId(req),
+            isTimeout ? 504 : 502,
+            isTimeout ? 'OAUTH_UPSTREAM_TIMEOUT' : 'OAUTH_UPSTREAM_ERROR',
+            isTimeout
+              ? 'GitHub OAuth token request timed out'
+              : 'GitHub OAuth token request failed',
+            'Unable to complete token exchange with GitHub within the timeout window.'
+          );
+          return;
+        }
 
         const tokenJson = (await tokenRes.json()) as {
           access_token?: string;
@@ -617,13 +636,32 @@ export function registerAuthRoutes(app: Express, deps: AuthRoutesDeps): void {
           return;
         }
 
-        const profileRes = await fetch('https://api.github.com/user', {
-          headers: {
-            authorization: `Bearer ${tokenJson.access_token}`,
-            accept: 'application/vnd.github+json',
-            'user-agent': 'ordaris-runtime',
-          },
-        });
+        let profileRes: globalThis.Response;
+        try {
+          profileRes = await fetch('https://api.github.com/user', {
+            headers: {
+              authorization: `Bearer ${tokenJson.access_token}`,
+              accept: 'application/vnd.github+json',
+              'user-agent': 'ordaris-runtime',
+            },
+            signal: AbortSignal.timeout(10_000),
+          });
+        } catch (fetchErr) {
+          const isTimeout =
+            fetchErr instanceof Error &&
+            (fetchErr.name === 'TimeoutError' || fetchErr.name === 'AbortError');
+          sendProblemDetails(
+            res,
+            getReqId(req),
+            isTimeout ? 504 : 502,
+            isTimeout ? 'OAUTH_UPSTREAM_TIMEOUT' : 'OAUTH_UPSTREAM_ERROR',
+            isTimeout
+              ? 'GitHub profile fetch timed out'
+              : 'GitHub profile fetch failed',
+            'Unable to fetch the GitHub user profile within the timeout window.'
+          );
+          return;
+        }
 
         if (!profileRes.ok) {
           sendProblemDetails(

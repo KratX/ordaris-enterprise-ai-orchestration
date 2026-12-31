@@ -39,6 +39,10 @@ import {
   verifyAuthToken,
 } from './auth';
 import {
+  createInMemoryRateLimiter,
+  createSecurityHeadersMiddleware,
+} from './security-middleware';
+import {
   AgentConstraintError,
   createAgentDraft,
   getAgentForActor,
@@ -379,27 +383,6 @@ async function resolveActorFromRequest(
     return resolved;
   }
 
-  // 4. Signed Session Cookie fallback when no explicit header was provided
-  if (extracted.source === 'cookie' && extracted.token) {
-    const claims = verifyAuthToken(extracted.token, env.AUTH_SECRET);
-    if (!claims) {
-      return null;
-    }
-    const resolved = await resolveActorContext(db, claims.sub, claims.org);
-    (
-      req as Request & {
-        resolvedActor?: AuthenticatedActor | null;
-        authMethod?: 'jwt' | 'demo_header';
-      }
-    ).resolvedActor = resolved;
-    (
-      req as Request & {
-        authMethod?: 'jwt' | 'demo_header';
-      }
-    ).authMethod = 'jwt';
-    return resolved;
-  }
-
   return null;
 }
 
@@ -457,9 +440,10 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
     // Keep default 10 MiB + envelope overhead if rawEnv is intentionally invalid for health test
   }
 
-  app.use(express.json({ limit: jsonBodyLimitBytes }));
+  // Apply baseline HTTP security headers across all responses
+  app.use(createSecurityHeadersMiddleware({ rawEnv: deps.rawEnv }));
 
-  // Attach correlation requestId on every request
+  // Attach correlation requestId on every request (before body parsers / rate limiters so 413/429 include it)
   app.use((req: Request, res: Response, next: NextFunction) => {
     const existing = req.header('x-request-id')?.trim();
     const requestId =
@@ -468,6 +452,53 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
     res.setHeader('x-request-id', requestId);
     next();
   });
+
+  // Scope the 10 MiB+ JSON body parser strictly to knowledge document ingestion;
+  // keep a tight 1 MiB global limit on all other API endpoints.
+  app.use(
+    '/api/v1/knowledge/documents',
+    express.json({ limit: jsonBodyLimitBytes })
+  );
+  app.use(express.json({ limit: '1mb' }));
+
+  // Rate-limit expensive or authentication endpoints (disabled only when running automated tests)
+  const skipRateLimitInTests = () => Boolean(process.env.NODE_TEST_CONTEXT);
+  app.use(
+    '/api/v1/auth/token',
+    createInMemoryRateLimiter({
+      bucket: 'auth-token',
+      windowMs: 60_000,
+      maxRequests: 30,
+      skip: skipRateLimitInTests,
+    })
+  );
+  app.use(
+    '/api/v1/providers/test',
+    createInMemoryRateLimiter({
+      bucket: 'providers-test',
+      windowMs: 60_000,
+      maxRequests: 20,
+      skip: skipRateLimitInTests,
+    })
+  );
+  app.use(
+    '/api/v1/agents/:id/runs',
+    createInMemoryRateLimiter({
+      bucket: 'agent-runs',
+      windowMs: 60_000,
+      maxRequests: 40,
+      skip: skipRateLimitInTests,
+    })
+  );
+  app.use(
+    '/api/v1/agents/:id/arena',
+    createInMemoryRateLimiter({
+      bucket: 'agent-arena',
+      windowMs: 60_000,
+      maxRequests: 15,
+      skip: skipRateLimitInTests,
+    })
+  );
 
   const getReqId = (req: Request): string =>
     (req as Request & { requestId?: string }).requestId ?? crypto.randomUUID();
@@ -1984,6 +2015,27 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
         return;
       }
 
+      const bodyParserErr = err as {
+        type?: string;
+        status?: number;
+        statusCode?: number;
+      };
+      if (
+        bodyParserErr?.type === 'entity.too.large' ||
+        bodyParserErr?.status === 413 ||
+        bodyParserErr?.statusCode === 413
+      ) {
+        sendProblemDetails(
+          res,
+          requestId,
+          413,
+          'REQUEST_BODY_TOO_LARGE',
+          'Payload too large',
+          'The JSON request body exceeds the maximum allowed size for this endpoint.'
+        );
+        return;
+      }
+
       appendRuntimeLog({
         level: 'ERROR',
         component: 'http-api',
@@ -1998,15 +2050,18 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
         },
       });
 
+      const isProd = (deps.rawEnv?.NODE_ENV ?? process.env.NODE_ENV) === 'production';
       sendProblemDetails(
         res,
         requestId,
         500,
         'INTERNAL_SERVER_ERROR',
         'Internal server error',
-        err instanceof Error
-          ? err.message
-          : 'An unexpected server error occurred.'
+        isProd
+          ? 'An unexpected server error occurred. Reference requestId for diagnostics.'
+          : err instanceof Error
+            ? err.message
+            : 'An unexpected server error occurred.'
       );
     }
   );

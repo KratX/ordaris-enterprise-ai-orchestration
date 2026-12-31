@@ -309,6 +309,7 @@ export async function preseedDatabaseForBuild(): Promise<void> {
 export async function startOrdarisServer(port = 3000) {
   const {
     appendRuntimeLog,
+    flushRuntimeLogs,
     getProviderKeyStatus,
     LOG_FILE_PATH,
     parseEnv,
@@ -526,6 +527,7 @@ export async function startOrdarisServer(port = 3000) {
     }
     await worker.stop();
     httpServer.close();
+    await flushRuntimeLogs();
     await closeSharedDatabase();
   };
 
@@ -569,9 +571,9 @@ if (isDirectExecution) {
       })
       .catch((error) => {
         process.stderr.write(
-          `Pre-seed warning: ${error instanceof Error ? error.message : String(error)}\n`
+          `Pre-seed failed: ${error instanceof Error ? error.message : String(error)}\n`
         );
-        process.exit(0);
+        process.exit(1);
       });
   } else {
     const port = resolveCliPort(process.argv.slice(2));

@@ -51,15 +51,10 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
-          else
-            pnpm install --no-frozen-lockfile
-          fi
+        run: pnpm install --frozen-lockfile
 
-      - name: Run Ordaris Runtime TypeScript static analysis
-        run: pnpm run typecheck
+      - name: Run Ordaris Runtime TypeScript & static lint check
+        run: pnpm run lint
 
       - name: Run Ordaris Runtime unit & security test suites
         run: |

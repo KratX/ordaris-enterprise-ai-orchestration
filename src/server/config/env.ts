@@ -17,6 +17,67 @@ import { z } from 'zod';
  */
 
 export const LOG_FILE_PATH = '.local/logs/ordaris-runtime.log';
+const MAX_LOG_FILE_BYTES = 5 * 1024 * 1024; // 5 MiB rotation cap
+const LOG_FLUSH_INTERVAL_MS = 250;
+
+let pendingLogLines: string[] = [];
+let logFlushTimer: NodeJS.Timeout | null = null;
+let isFlushingLogs = false;
+
+async function rotateLogFileIfNeeded(absLogPath: string): Promise<void> {
+  try {
+    const stat = await fs.promises.stat(absLogPath);
+    if (stat.size >= MAX_LOG_FILE_BYTES) {
+      const backupPath = `${absLogPath}.1`;
+      await fs.promises.rename(absLogPath, backupPath);
+    }
+  } catch {
+    // Ignore ENOENT or read-only container errors
+  }
+}
+
+async function flushPendingLogsAsync(): Promise<void> {
+  if (isFlushingLogs || pendingLogLines.length === 0) {
+    return;
+  }
+  isFlushingLogs = true;
+  const batch = pendingLogLines.join('');
+  pendingLogLines = [];
+  try {
+    const absLogPath = path.resolve(process.cwd(), LOG_FILE_PATH);
+    await fs.promises.mkdir(path.dirname(absLogPath), { recursive: true });
+    await rotateLogFileIfNeeded(absLogPath);
+    await fs.promises.appendFile(absLogPath, batch, 'utf8');
+  } catch {
+    // Ignore file write errors in read-only containers
+  } finally {
+    isFlushingLogs = false;
+    if (pendingLogLines.length > 0 && !logFlushTimer) {
+      scheduleLogFlush();
+    }
+  }
+}
+
+function scheduleLogFlush(): void {
+  if (logFlushTimer) {
+    return;
+  }
+  logFlushTimer = setTimeout(() => {
+    logFlushTimer = null;
+    void flushPendingLogsAsync();
+  }, LOG_FLUSH_INTERVAL_MS);
+  if (typeof logFlushTimer.unref === 'function') {
+    logFlushTimer.unref();
+  }
+}
+
+export async function flushRuntimeLogs(): Promise<void> {
+  if (logFlushTimer) {
+    clearTimeout(logFlushTimer);
+    logFlushTimer = null;
+  }
+  await flushPendingLogsAsync();
+}
 
 export interface RuntimeLogEntry {
   id: string;
@@ -102,9 +163,13 @@ export function appendRuntimeLog(entry: {
     runtimeLogBuffer.length = MAX_LOG_BUFFER_SIZE;
   }
 
-  const formattedLine = `[${record.timestamp}] [${record.level}] [${record.component}] ${record.message}${
-    record.details ? ` | ${JSON.stringify(record.details)}` : ''
-  }\n`;
+  const useJsonLogs =
+    (process.env.LOG_FORMAT ?? '').trim().toLowerCase() === 'json';
+  const formattedLine = useJsonLogs
+    ? `${JSON.stringify(record)}\n`
+    : `[${record.timestamp}] [${record.level}] [${record.component}] ${record.message}${
+        record.details ? ` | ${JSON.stringify(record.details)}` : ''
+      }\n`;
 
   // Print to terminal stdout/stderr when not running quiet unit tests
   if (!process.env.NODE_TEST_CONTEXT) {
@@ -115,13 +180,12 @@ export function appendRuntimeLog(entry: {
     }
   }
 
-  // Persist to .local/logs/ordaris-runtime.log
-  try {
-    const absLogPath = path.resolve(process.cwd(), LOG_FILE_PATH);
-    fs.mkdirSync(path.dirname(absLogPath), { recursive: true });
-    fs.appendFileSync(absLogPath, formattedLine, 'utf8');
-  } catch {
-    // Ignore file write errors in read-only containers
+  // Queue async buffered write to .local/logs/ordaris-runtime.log with 5 MiB rotation
+  pendingLogLines.push(formattedLine);
+  if (pendingLogLines.length >= 25) {
+    void flushPendingLogsAsync();
+  } else {
+    scheduleLogFlush();
   }
 
   return record;

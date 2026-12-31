@@ -20,7 +20,7 @@
     "build": "vite build && esbuild server.ts --bundle --platform=node --packages=external --format=esm --outfile=dist/server.js && node --liftoff-only --no-wasm-tier-up --expose-gc --max-old-space-size=384 dist/server.js --preseed-only",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && node scripts/lint-check.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=2 tests/unit/*.test.ts tests/integration/*.test.ts tests/security/*.test.ts",
     "test:unit": "tsx --test tests/unit/*.test.ts",
