@@ -25,5 +25,5 @@
     "strict": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "exclude": ["dist", "tests/e2e", "playwright.config.ts"]
 }
