@@ -1011,10 +1011,14 @@ export const OrdarisGovernanceAndFinopsPanel: React.FC<OrdarisGovernanceAndFinop
             {/* Invite / Upsert Member Form */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
+                <label
+                  htmlFor="invite-member-email"
+                  className="block text-[11px] font-mono text-zinc-400 mb-1"
+                >
                   Member Email
                 </label>
                 <input
+                  id="invite-member-email"
                   type="email"
                   value={newMemberEmail}
                   onChange={(e) => setNewMemberEmail(e.target.value)}
@@ -1022,10 +1026,14 @@ export const OrdarisGovernanceAndFinopsPanel: React.FC<OrdarisGovernanceAndFinop
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
+                <label
+                  htmlFor="invite-member-name"
+                  className="block text-[11px] font-mono text-zinc-400 mb-1"
+                >
                   Display Name
                 </label>
                 <input
+                  id="invite-member-name"
                   type="text"
                   value={newMemberName}
                   onChange={(e) => setNewMemberName(e.target.value)}
@@ -1033,10 +1041,14 @@ export const OrdarisGovernanceAndFinopsPanel: React.FC<OrdarisGovernanceAndFinop
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
+                <label
+                  htmlFor="invite-member-role"
+                  className="block text-[11px] font-mono text-zinc-400 mb-1"
+                >
                   Assigned RBAC Role
                 </label>
                 <select
+                  id="invite-member-role"
                   value={newMemberRole}
                   onChange={(e) =>
                     setNewMemberRole(
@@ -1361,9 +1373,9 @@ export const OrdarisGovernanceAndFinopsPanel: React.FC<OrdarisGovernanceAndFinop
                             </p>
                             {desc.badges.length > 0 && (
                               <div className="flex flex-wrap items-center gap-1.5 mt-2 font-mono">
-                                {desc.badges.map((b, bIdx) => (
+                                {desc.badges.map((b) => (
                                   <span
-                                    key={`${evt.id}-b-${bIdx}`}
+                                    key={`${evt.id}-${b.label}-${b.value}`}
                                     className="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-300"
                                   >
                                     <span className="text-zinc-500">{b.label}:</span>{' '}

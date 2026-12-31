@@ -632,6 +632,7 @@ export const SessionByokVaultDrawer: React.FC<SessionByokVaultDrawerProps> = ({
                   <div className="relative flex-1">
                     <input
                       type={showSecret ? 'text' : 'password'}
+                      // biome-ignore lint/a11y/noAutofocus: spotlighted provider key input opens focused on user action
                       autoFocus={isSpotlighted}
                       value={inputVal}
                       onChange={(e) =>
@@ -822,13 +823,14 @@ export const OrdarisRagKnowledgePanel: React.FC<OrdarisRagKnowledgePanelProps> =
   );
 
   // Update default query and run search when tenant changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset search only when switching tenant orgs
   useEffect(() => {
     const defaultQ = isBeta
       ? 'cold storage quarantine Lead Quality Pharmacist'
       : 'Severity 1 urgent incident On-Call Commander';
     setSearchQuery(defaultQ);
     void executeSearch(defaultQ, retrievalMode, topK);
-  }, [isBeta]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isBeta]);
 
   const handleLoadNormalPreset = () => {
     if (isBeta) {
@@ -1246,6 +1248,8 @@ export const OrdarisRagKnowledgePanel: React.FC<OrdarisRagKnowledgePanelProps> =
             </div>
 
             {/* Drag and Drop Zone */}
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: file drop target wraps an accessible file picker button */}
+            {/* biome-ignore lint/a11y/useKeyWithClickEvents: inner button handles keyboard activation */}
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -1427,9 +1431,9 @@ export const OrdarisRagKnowledgePanel: React.FC<OrdarisRagKnowledgePanelProps> =
           {/* Preset Query Chips */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-zinc-400 font-mono">Presets:</span>
-            {presetQueries.map((pq, idx) => (
+            {presetQueries.map((pq) => (
               <button
-                key={idx}
+                key={pq}
                 type="button"
                 onClick={() => {
                   setSearchQuery(pq);

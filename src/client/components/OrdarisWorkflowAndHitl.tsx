@@ -179,6 +179,7 @@ export const OrdarisWorkflowAndHitl: React.FC<OrdarisWorkflowAndHitlProps> = ({
   const [batchApproving, setBatchApproving] = useState(false);
 
   // Sync default trigger note and clear stale workflow run banner when switching tenants
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset form defaults only when switching tenant orgs
   useEffect(() => {
     setLastWorkflowResult(null);
     setSelectedWorkflowId(workflows[0]?.id || '');
@@ -777,10 +778,14 @@ export const OrdarisWorkflowAndHitl: React.FC<OrdarisWorkflowAndHitlProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
+                <label
+                  htmlFor="workflow-risk-expr"
+                  className="block text-[11px] font-mono text-zinc-400 mb-1"
+                >
                   calc_math Risk Expression
                 </label>
                 <input
+                  id="workflow-risk-expr"
                   type="text"
                   value={customRiskExpr}
                   onChange={(e) => {
@@ -792,10 +797,14 @@ export const OrdarisWorkflowAndHitl: React.FC<OrdarisWorkflowAndHitlProps> = ({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono text-zinc-400 mb-1">
+                <label
+                  htmlFor="workflow-trigger-note"
+                  className="block text-[11px] font-mono text-zinc-400 mb-1"
+                >
                   Operational Trigger Context
                 </label>
                 <input
+                  id="workflow-trigger-note"
                   type="text"
                   value={workflowTriggerNote}
                   onChange={(e) => setWorkflowTriggerNote(e.target.value)}
@@ -1214,7 +1223,10 @@ export const OrdarisWorkflowAndHitl: React.FC<OrdarisWorkflowAndHitlProps> = ({
                     <div className="mt-3 pt-3 border-t border-zinc-800/80 space-y-3">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                          <label className="text-[11px] font-mono text-zinc-400">
+                          <label
+                            htmlFor={`hitl-note-${item.id}`}
+                            className="text-[11px] font-mono text-zinc-400"
+                          >
                             Reviewer Justification Note (Persisted in Immutable Audit Ledger):
                           </label>
                           <div className="flex items-center gap-1.5">
@@ -1248,6 +1260,7 @@ export const OrdarisWorkflowAndHitl: React.FC<OrdarisWorkflowAndHitlProps> = ({
                           </div>
                         </div>
                         <input
+                          id={`hitl-note-${item.id}`}
                           type="text"
                           value={decisionNotes[item.id] ?? ''}
                           onChange={(e) =>

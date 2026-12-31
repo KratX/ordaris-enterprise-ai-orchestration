@@ -108,6 +108,7 @@ export const OrdarisEngineMatrixAndLogsPanel: React.FC<OrdarisEngineMatrixAndLog
     [apiFetch, activeActorRole, onNotify, onWorkspaceRefresh]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally re-fetch logs when persona or engine changes
   useEffect(() => {
     void fetchServerLogs(false);
   }, [fetchServerLogs, activeActorId, selectedEngine]);

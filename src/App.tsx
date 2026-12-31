@@ -405,6 +405,7 @@ export function App() {
     [activeActorId, sessionId]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: inspectedRunId is read inside callback to preserve selection
   const fetchWorkspace = useCallback(async () => {
     setLoadingWorkspace(true);
     try {
@@ -862,9 +863,10 @@ export function App() {
     }
   }, [apiFetch, inspectedRunId, notify]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload workspace whenever the active demo persona changes
   useEffect(() => {
     void fetchWorkspace();
-  }, [activeActorId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeActorId]);
 
   // Keep cloud host warm while an operator console tab is open (every 4 minutes)
   useEffect(() => {
@@ -1763,6 +1765,7 @@ export function App() {
     [arenaComparisonResult]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset draft editor when switching selected agent or prompt
   useEffect(() => {
     setDraftPromptInput(selectedAgent?.draftSystemPrompt ?? '');
     setShowDraftEditor(false);
@@ -1993,13 +1996,14 @@ export function App() {
                       </div>
                     ) : (
                       notificationHistory.map((item) => (
-                        <div
+                        <button
                           key={item.id}
+                          type="button"
                           onClick={() => {
                             setToast(item);
                             setHistoryMenuOpen(false);
                           }}
-                          className="p-3 rounded-lg bg-zinc-950 hover:bg-zinc-950/70 border border-zinc-800 cursor-pointer space-y-1 transition"
+                          className="w-full text-left p-3 rounded-lg bg-zinc-950 hover:bg-zinc-950/70 border border-zinc-800 cursor-pointer space-y-1 transition"
                         >
                           <div className="flex items-center justify-between text-[10px] font-mono">
                             <span
@@ -2021,7 +2025,7 @@ export function App() {
                           <div className="text-[11px] text-zinc-400 font-mono line-clamp-2">
                             {item.details}
                           </div>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -2180,11 +2184,9 @@ export function App() {
               <GitBranch className="w-3.5 h-3.5 shrink-0" />
               <span>Workflows &amp; HITL</span>
               {pendingApprovalsCount > 0 && (
-                <span
-                  className="ml-auto px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                  aria-label={`${pendingApprovalsCount} pending approvals`}
-                >
+                <span className="ml-auto px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums bg-amber-500/15 text-amber-300 border border-amber-500/30">
                   {pendingApprovalsCount}
+                  <span className="sr-only"> pending approvals</span>
                 </span>
               )}
             </button>
@@ -2414,7 +2416,7 @@ export function App() {
                         <span>Allowed tools</span>
                         <span>Tools this agent can call</span>
                       </div>
-                      <div className="ordaris-tool-controls" role="group" aria-label="Allowed tools">
+                      <fieldset className="ordaris-tool-controls border-0 p-0 m-0" aria-label="Allowed tools">
                         {(
                           [
                             {
@@ -2459,7 +2461,7 @@ export function App() {
                             </button>
                           );
                         })}
-                      </div>
+                      </fieldset>
                     </div>
 
                     <div className="p-3 rounded-lg bg-[#09090B] border border-zinc-800 space-y-1">
@@ -2529,10 +2531,14 @@ export function App() {
                 {arenaMode && (
                   <div className="grid grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#16161A] border border-zinc-700">
                     <div>
-                      <label className="block text-[11px] font-mono text-zinc-200 mb-1">
+                      <label
+                        htmlFor="arena-left-engine"
+                        className="block text-[11px] font-mono text-zinc-200 mb-1"
+                      >
                         Left Arena Engine
                       </label>
                       <select
+                        id="arena-left-engine"
                         value={selectedEngine}
                         onChange={(e) =>
                           handleSelectEngineWithByokGate(
@@ -2572,10 +2578,14 @@ export function App() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-mono text-cyan-300 mb-1">
+                      <label
+                        htmlFor="arena-right-engine"
+                        className="block text-[11px] font-mono text-cyan-300 mb-1"
+                      >
                         Right Arena Engine
                       </label>
                       <select
+                        id="arena-right-engine"
                         value={arenaRightEngine}
                         onChange={(e) =>
                           handleSelectEngineWithByokGate(
@@ -2881,32 +2891,32 @@ export function App() {
                       <option value="month">Last 30 days</option>
                     </select>
                   </div>
-                  <div className="max-h-52 overflow-y-auto divide-y divide-zinc-800 border-y border-zinc-800" role="list" aria-label="Recent agent runs">
+                  <ul className="max-h-52 overflow-y-auto divide-y divide-zinc-800 border-y border-zinc-800 list-none m-0 p-0" aria-label="Recent agent runs">
                     {filteredRuns.slice(0, 8).map((run) => {
                       const agentName = agents.find((agent) => agent.id === run.agentId)?.name ?? 'Unknown agent';
                       const statusTone = run.status === 'succeeded' ? 'text-emerald-300' : ['queued', 'running', 'waiting_approval'].includes(run.status) ? 'text-amber-300' : 'text-rose-300';
                       const statusDot = run.status === 'succeeded' ? 'bg-emerald-300' : ['queued', 'running', 'waiting_approval'].includes(run.status) ? 'bg-amber-300' : 'bg-rose-300';
                       return (
-                        <button
-                          key={run.id}
-                          type="button"
-                          role="listitem"
-                          aria-pressed={inspectedRunId === run.id}
-                          onClick={() => setInspectedRunId(run.id)}
-                          className={`w-full min-h-12 px-2.5 py-2 flex items-center gap-3 text-left hover:bg-white/[0.03] ${inspectedRunId === run.id ? 'bg-white/[0.04]' : ''}`}
-                        >
-                          <span className={`w-1.5 h-1.5 shrink-0 ${statusDot}`} aria-hidden="true" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs text-zinc-200">{run.inputPrompt || 'Empty prompt'}</span>
-                            <span className="mt-0.5 block truncate text-[10px] text-zinc-500">{agentName} · {run.id.slice(0, 8)} · {new Date(run.createdAt).toLocaleString()}</span>
-                          </span>
-                          <span className={`shrink-0 text-[10px] font-mono uppercase ${statusTone}`}>{run.status}</span>
-                        </button>
+                        <li key={run.id}>
+                          <button
+                            type="button"
+                            aria-pressed={inspectedRunId === run.id}
+                            onClick={() => setInspectedRunId(run.id)}
+                            className={`w-full min-h-12 px-2.5 py-2 flex items-center gap-3 text-left hover:bg-white/[0.03] ${inspectedRunId === run.id ? 'bg-white/[0.04]' : ''}`}
+                          >
+                            <span className={`w-1.5 h-1.5 shrink-0 ${statusDot}`} aria-hidden="true" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-xs text-zinc-200">{run.inputPrompt || 'Empty prompt'}</span>
+                              <span className="mt-0.5 block truncate text-[10px] text-zinc-500">{agentName} · {run.id.slice(0, 8)} · {new Date(run.createdAt).toLocaleString()}</span>
+                            </span>
+                            <span className={`shrink-0 text-[10px] font-mono uppercase ${statusTone}`}>{run.status}</span>
+                          </button>
+                        </li>
                       );
                     })}
-                    {filteredRuns.length === 0 && <p className="px-2.5 py-4 text-xs text-zinc-500">No runs match these filters.</p>}
-                    {filteredRuns.length > 8 && <p className="px-2.5 py-2 text-[10px] text-zinc-500">Showing 8 of {filteredRuns.length}. Narrow the search to find a run.</p>}
-                  </div>
+                    {filteredRuns.length === 0 && <li className="px-2.5 py-4 text-xs text-zinc-500">No runs match these filters.</li>}
+                    {filteredRuns.length > 8 && <li className="px-2.5 py-2 text-[10px] text-zinc-500">Showing 8 of {filteredRuns.length}. Narrow the search to find a run.</li>}
+                  </ul>
                 </div>
 
                 {inspectedRunDetail ? (
