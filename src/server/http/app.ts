@@ -912,6 +912,7 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
             byokScopeKey,
             resolutionTier,
             maxBudgetUsd: body.maxBudgetUsd,
+            requestId: getReqId(req),
           },
         });
 

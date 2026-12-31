@@ -396,6 +396,9 @@ export async function enqueueAgentRun(
         versionNumber: targetVersion.versionNumber,
         snapshotHash: targetVersion.snapshotHash,
         aiEngine: input.executionConfig?.aiEngine ?? 'default',
+        ...(input.executionConfig?.requestId
+          ? { requestId: input.executionConfig.requestId }
+          : {}),
       },
     });
 

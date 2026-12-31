@@ -1,0 +1,14 @@
+# Normalize line endings across Windows, macOS, and Linux CI/Docker
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.gz binary
+*.tar binary
+*.zip binary

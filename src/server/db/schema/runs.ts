@@ -79,6 +79,7 @@ export interface JobExecutionConfig {
   byokScopeKey?: string;
   resolutionTier?: 'session_byok' | 'server_env' | 'deterministic_fallback';
   maxBudgetUsd?: number;
+  requestId?: string;
 }
 
 export const runs = pgTable(
