@@ -5,8 +5,8 @@ FROM node:22-slim
 
 WORKDIR /app
 
-# Enable pnpm 10 to enforce exact lockfile reproducibility via pnpm-lock.yaml
-RUN corepack enable && corepack prepare pnpm@10 --activate
+# Enable pnpm 12 to enforce exact lockfile reproducibility via pnpm-lock.yaml
+RUN corepack enable && corepack prepare pnpm@12.31.0 --activate
 
 # Copy package manifests first for layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* .npmrc* ./

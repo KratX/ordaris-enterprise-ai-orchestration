@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -21,6 +22,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit && node scripts/lint-check.mjs",
+    "lint:biome": "biome lint --diagnostic-level=error src server.ts tests",
+    "format": "biome format --write src server.ts tests",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=2 tests/unit/*.test.ts tests/integration/*.test.ts tests/security/*.test.ts",
     "test:unit": "tsx --test tests/unit/*.test.ts",
@@ -51,12 +54,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }
