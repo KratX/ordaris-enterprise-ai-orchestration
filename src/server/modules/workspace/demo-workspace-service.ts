@@ -404,9 +404,9 @@ export async function getSystemDiagnostics(
   const runtimeSummary = getPublicEnvSummary(env);
 
   const countTable = async (tableName: string): Promise<number> => {
-    const res = await db.execute<{ count: number }>(
+    const res = (await db.execute<{ count: number }>(
       sql.raw(`SELECT count(*)::int AS count FROM ${tableName};`)
-    );
+    )) as { rows?: Array<{ count: number }> };
     return Number(res.rows?.[0]?.count ?? 0);
   };
 
@@ -441,9 +441,9 @@ export async function getSystemDiagnostics(
     totalRows += count;
   }
 
-  const queueRows = await db.execute<{ status: string; count: number }>(
+  const queueRows = (await db.execute<{ status: string; count: number }>(
     sql`SELECT status, count(*)::int AS count FROM job_queue GROUP BY status;`
-  );
+  )) as { rows?: Array<{ status: string; count: number }> };
   const queueMap = new Map<string, number>();
   for (const row of queueRows.rows ?? []) {
     queueMap.set(row.status, Number(row.count));
@@ -703,9 +703,9 @@ export async function getWorkspaceQuotaStatus(
     .from(memberships)
     .where(eq(memberships.organizationId, organizationId));
 
-  const runsCountResult = await db.execute<{ count: number }>(
+  const runsCountResult = (await db.execute<{ count: number }>(
     sql`SELECT count(*)::int AS count FROM runs WHERE organization_id = ${organizationId};`
-  );
+  )) as { rows?: Array<{ count: number }> };
 
   return {
     planName: 'Ordaris Enterprise Sandbox',

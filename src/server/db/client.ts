@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle as drizzlePglite, type PgliteDatabase } from 'drizzle-orm/pglite';
-import { drizzle as drizzleNodePg } from 'drizzle-orm/node-postgres';
+import { drizzle as drizzleNodePg, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 import * as tenantSchema from './schema/tenant';
 import { MIGRATION_0001_TENANT_SQL } from './schema/tenant';
@@ -38,7 +39,9 @@ export const ordarisSchema = {
   ...evalsSchema,
 };
 
-export type OrdarisDatabase = PgliteDatabase<typeof ordarisSchema>;
+export type OrdarisPgliteDatabase = PgliteDatabase<typeof ordarisSchema>;
+export type OrdarisNodePgDatabase = NodePgDatabase<typeof ordarisSchema>;
+export type OrdarisDatabase = PgDatabase<PgQueryResultHKT, typeof ordarisSchema>;
 
 export interface RawSqlClient {
   query: <TRow = Record<string, unknown>>(
@@ -136,9 +139,9 @@ export async function createDatabaseClient(options?: {
       await applyTenantMigrations(rawAdapter);
     }
 
-    const db = drizzleNodePg(pool, {
+    const db: OrdarisDatabase = drizzleNodePg(pool, {
       schema: ordarisSchema,
-    }) as unknown as OrdarisDatabase;
+    });
 
     return {
       pg: rawAdapter,
