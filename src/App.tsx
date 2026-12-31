@@ -65,6 +65,10 @@ import {
   type StudioProgressRun,
   type SystemDiagnosticsData,
 } from './client/lib/runtime-helpers';
+import { ArenaResultsPanel } from './client/components/ArenaResultsPanel';
+import { CreateAgentModal } from './client/components/CreateAgentModal';
+import { DiagnosticsModal } from './client/components/DiagnosticsModal';
+import { EvaluatorTourBanner } from './client/components/EvaluatorTourBanner';
 
 export type { DemoPersonaId };
 
@@ -2247,125 +2251,13 @@ export function App() {
       </header>
 
       {/* COLLAPSIBLE 5-STEP EVALUATOR GUIDED TOUR BANNER */}
-      <div className="max-w-[1600px] w-full mx-auto px-5 lg:px-8 pt-5">
-        {showGuidedTour ? (
-          <div className="bg-[#111113] border border-zinc-800 rounded-2xl p-4 lg:p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <Compass className="w-4 h-4 text-zinc-200" />
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-200">
-                  Interactive Evaluator Walkthrough — 5-Step Architecture Verification
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowGuidedTour(false)}
-                className="text-xs text-zinc-300 hover:text-white font-mono px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800"
-              >
-                Hide Walkthrough
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setActiveTab('studio')}
-                className={`text-left p-3.5 rounded-xl border transition ${
-                  activeTab === 'studio'
-                    ? 'bg-zinc-900 border-zinc-200 shadow-md'
-                    : 'bg-[#09090B] hover:bg-zinc-900/70 border-zinc-800'
-                }`}
-              >
-                <div className="font-bold text-white flex items-center justify-between text-xs sm:text-sm">
-                  <span>1. Agent Studio &amp; Arena</span>
-                  <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
-                </div>
-                <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                  Run deterministic tools + RAG citations, or compare 2 engines side-by-side.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('rag')}
-                className={`text-left p-3.5 rounded-xl border transition ${
-                  activeTab === 'rag'
-                    ? 'bg-zinc-900 border-zinc-200 shadow-md'
-                    : 'bg-[#09090B] hover:bg-zinc-900/70 border-zinc-800'
-                }`}
-              >
-                <div className="font-bold text-white flex items-center justify-between text-xs sm:text-sm">
-                  <span>2. Hybrid RAG &amp; T-03</span>
-                  <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
-                </div>
-                <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                  Inspect FTS + Vector fusion scores and &lt;untrusted_knowledge_context&gt; delimiters.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('workflow')}
-                className={`text-left p-3.5 rounded-xl border transition ${
-                  activeTab === 'workflow'
-                    ? 'bg-zinc-900 border-zinc-200 shadow-md'
-                    : 'bg-[#09090B] hover:bg-zinc-900/70 border-zinc-800'
-                }`}
-              >
-                <div className="font-bold text-white flex items-center justify-between text-xs sm:text-sm">
-                  <span>3. 6-Node DAG &amp; HITL</span>
-                  <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
-                </div>
-                <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                  Trigger High-Risk (`150 &gt;= 100`) pauses and approve/reject in the HITL gate.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('governance')}
-                className={`text-left p-3.5 rounded-xl border transition ${
-                  activeTab === 'governance'
-                    ? 'bg-zinc-900 border-zinc-200 shadow-md'
-                    : 'bg-[#09090B] hover:bg-zinc-900/70 border-zinc-800'
-                }`}
-              >
-                <div className="font-bold text-white flex items-center justify-between text-xs sm:text-sm">
-                  <span>4. Evals, FinOps &amp; RBAC</span>
-                  <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
-                </div>
-                <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                  Run the 4-Point Cross-Tenant Isolation Verifier &amp; Last-Owner 409 check.
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setByokDrawerOpen(true)}
-                className="text-left p-3.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 transition"
-              >
-                <div className="font-bold text-white flex items-center justify-between text-xs sm:text-sm">
-                  <span>5. Session BYOK Vault</span>
-                  <Key className="w-4 h-4 text-amber-400 shrink-0" />
-                </div>
-                <p className="text-xs text-zinc-300 mt-1.5 leading-relaxed">
-                  Zero-disk session-isolated keys for Gemini, OpenRouter, OpenAI, Claude &amp; Grok.
-                </p>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setShowGuidedTour(true)}
-              className="text-xs font-mono text-zinc-300 hover:text-white flex items-center gap-1.5"
-            >
-              <Compass className="w-4 h-4" />
-              <span>Show 5-Step Evaluator Walkthrough</span>
-            </button>
-          </div>
-        )}
-      </div>
+      <EvaluatorTourBanner
+        showGuidedTour={showGuidedTour}
+        setShowGuidedTour={setShowGuidedTour}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onOpenByokDrawer={() => setByokDrawerOpen(true)}
+      />
 
       <div className="ordaris-app-frame flex-1 w-full max-w-[1800px] mx-auto flex flex-col lg:flex-row items-stretch">
       {/* 5-PILLAR NAVIGATION BAR (HIGHLIGHTED MONOCHROME BOX TABS) */}
@@ -3061,88 +2953,12 @@ export function App() {
               </aside>
               {/* Side-by-Side 2-Engine Arena Results (When Active) */}
               {arenaComparisonResult && (
-                <div ref={arenaResultRef} className="ordaris-arena-result bg-[#111113] border border-zinc-700 rounded-xl p-5 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 data-result-heading tabIndex={-1} className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                      <Columns className="w-4 h-4 text-zinc-200" />
-                      <span>
-                        2-Engine Arena Side-by-Side Comparison ({arenaComparisonResult.leftEngine}{' '}
-                        vs {arenaComparisonResult.rightEngine})
-                      </span>
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setArenaComparisonResult(null)}
-                      className="text-xs text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800"
-                    >
-                      Close Arena
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-lg bg-[#09090B] border border-zinc-800 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-                        <span className="font-semibold text-white">
-                          {arenaComparisonResult.leftEngine}
-                        </span>
-                        <span className="text-zinc-400">
-                          {arenaComparisonResult.leftDurationMs} ms ·{' '}
-                          {arenaComparisonResult.leftRun?.totalTokens ?? 0} tok
-                        </span>
-                      </div>
-                      <div className={`text-[10px] font-mono uppercase tracking-wider ${arenaComparisonResult.leftRun ? getRunStatusTextTone(arenaComparisonResult.leftRun.status) : 'text-amber-300'}`}>
-                        {arenaComparisonResult.leftRun?.status ?? 'No run returned'}
-                      </div>
-                      <div className="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap leading-relaxed min-h-64 max-h-[60vh] overflow-y-auto">
-                        {arenaComparisonResult.leftRun?.finalOutput ||
-                          arenaComparisonResult.leftRun?.errorMessage ||
-                          'No output returned'}
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-lg bg-[#09090B] border border-zinc-800 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-                        <span className="font-semibold text-cyan-300">
-                          {arenaComparisonResult.rightEngine}
-                        </span>
-                        <span className="text-zinc-400">
-                          {arenaComparisonResult.rightDurationMs} ms ·{' '}
-                          {arenaComparisonResult.rightRun?.totalTokens ?? 0} tok
-                        </span>
-                      </div>
-                      <div className={`text-[10px] font-mono uppercase tracking-wider ${arenaComparisonResult.rightRun ? getRunStatusTextTone(arenaComparisonResult.rightRun.status) : 'text-amber-300'}`}>
-                        {arenaComparisonResult.rightRun?.status ?? 'No run returned'}
-                      </div>
-                      <div className="text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap leading-relaxed min-h-64 max-h-[60vh] overflow-y-auto">
-                        {arenaComparisonResult.rightRun?.finalOutput ||
-                          arenaComparisonResult.rightRun?.errorMessage ||
-                          'No output returned'}
-                      </div>
-                    </div>
-                  </div>
-                  <details className="border-t border-zinc-800 pt-3">
-                    <summary className="cursor-pointer text-xs text-zinc-300 hover:text-white">
-                      Differences · {arenaDifferences.leftOnly.length + arenaDifferences.rightOnly.length} unique {arenaDifferences.leftOnly.length + arenaDifferences.rightOnly.length === 1 ? 'line' : 'lines'}
-                    </summary>
-                    {arenaDifferences.leftOnly.length + arenaDifferences.rightOnly.length === 0 ? (
-                      <p className="mt-3 text-xs text-zinc-400">No line-level differences found.</p>
-                    ) : (
-                      <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {[
-                          { engine: arenaComparisonResult.leftEngine, lines: arenaDifferences.leftOnly },
-                          { engine: arenaComparisonResult.rightEngine, lines: arenaDifferences.rightOnly },
-                        ].map(({ engine, lines }) => (
-                          <div key={engine} className="min-w-0 border-l-2 border-amber-400/70 pl-3">
-                            <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300">Only in {engine}</div>
-                            {lines.length ? (
-                              <ul className="mt-2 space-y-1.5">
-                                {lines.map((line, index) => <li key={`${index}-${line}`} className="text-xs text-zinc-200 whitespace-pre-wrap break-words">{line}</li>)}
-                              </ul>
-                            ) : <p className="mt-2 text-xs text-zinc-500">No unique lines.</p>}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </details>
-                </div>
+                <ArenaResultsPanel
+                  arenaResultRef={arenaResultRef}
+                  result={arenaComparisonResult}
+                  differences={arenaDifferences}
+                  onClose={() => setArenaComparisonResult(null)}
+                />
               )}
 
               {/* Run History + Single-Elevation Hairline Execution Trace & SSE Inspector */}
@@ -4237,207 +4053,35 @@ export function App() {
 
       {/* CREATE AGENT DRAFT MODAL */}
       {showCreateAgentModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateAgent}
-            className="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h3 className="text-sm font-bold text-white">
-                Create Governed Agent Draft ({activePersona.orgName})
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowCreateAgentModal(false)}
-                className="text-zinc-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block text-zinc-300 mb-1">Agent Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newAgentName}
-                  onChange={(e) => {
-                    setNewAgentName(e.target.value);
-                    if (!newAgentSlug) {
-                      setNewAgentSlug(
-                        e.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, '-')
-                          .replace(/^-|-$/g, '')
-                      );
-                    }
-                  }}
-                  placeholder="e.g. Zero-Trust Threat Response Copilot"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-300 mb-1">Agent Slug</label>
-                <input
-                  type="text"
-                  required
-                  value={newAgentSlug}
-                  onChange={(e) => setNewAgentSlug(e.target.value)}
-                  placeholder="e.g. zero-trust-copilot"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 font-mono text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-300 mb-1">
-                  Draft System Prompt
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={newAgentPrompt}
-                  onChange={(e) => setNewAgentPrompt(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 font-mono text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-300 mb-1.5">
-                  ToolGateway Allowlist (`draftToolAllowlist`)
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      {
-                        id: 'calculator',
-                        label: 'calculator (Safe Math Parser)',
-                      },
-                      {
-                        id: 'knowledge_search',
-                        label: 'knowledge_search (Hybrid RAG)',
-                      },
-                    ] as const
-                  ).map((tool) => {
-                    const checked = newAgentTools.includes(tool.id);
-                    return (
-                      <label
-                        key={tool.id}
-                        className={`px-3 py-2 rounded-lg border text-xs font-mono flex items-center gap-2 cursor-pointer transition ${
-                          checked
-                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
-                            : 'bg-zinc-950 border-zinc-800 text-zinc-400'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => {
-                            setNewAgentTools((prev) =>
-                              prev.includes(tool.id)
-                                ? prev.filter((t) => t !== tool.id)
-                                : [...prev, tool.id]
-                            );
-                          }}
-                          className="accent-emerald-500"
-                        />
-                        <span>{tool.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowCreateAgentModal(false)}
-                className="px-3 py-1.5 rounded-lg bg-zinc-800 text-xs text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={creatingAgent}
-                className="px-4 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-xs font-bold text-zinc-950 inline-flex items-center gap-1.5"
-              >
-                {creatingAgent && (
-                  <span
-                    className="ordaris-fancy-spinner ordaris-fancy-spinner-sm"
-                    aria-hidden="true"
-                  />
-                )}
-                <span>{creatingAgent ? 'Creating...' : 'Create Agent'}</span>
-              </button>
-            </div>
-          </form>
-        </div>
+        <CreateAgentModal
+          orgName={activePersona.orgName}
+          name={newAgentName}
+          slug={newAgentSlug}
+          prompt={newAgentPrompt}
+          tools={newAgentTools}
+          creating={creatingAgent}
+          onNameChange={setNewAgentName}
+          onSlugChange={setNewAgentSlug}
+          onPromptChange={setNewAgentPrompt}
+          onToggleTool={(toolId) =>
+            setNewAgentTools((prev) =>
+              prev.includes(toolId)
+                ? prev.filter((t) => t !== toolId)
+                : [...prev, toolId]
+            )
+          }
+          onSubmit={handleCreateAgent}
+          onClose={() => setShowCreateAgentModal(false)}
+        />
       )}
 
       {/* LIVE POSTGRESQL TABLE DIAGNOSTICS MODAL */}
       {showDbDiagnosticsModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  Live PostgreSQL (PGlite) Table Row Counts &amp; Queue Diagnostics
-                </h3>
-                <p className="text-xs text-zinc-400">
-                  Real-time `SELECT count(*)` across all 20 relational tables via `GET /api/v1/demo/diagnostics`.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowDbDiagnosticsModal(false)}
-                className="text-zinc-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {loadingDiagnostics || !diagnosticsData ? (
-              <div className="py-10 flex flex-col items-center justify-center gap-3 text-center text-xs text-zinc-300 font-mono">
-                <span
-                  className="ordaris-fancy-spinner ordaris-fancy-spinner-lg text-white"
-                  aria-hidden="true"
-                />
-                <span>Querying live PostgreSQL 16 catalogs across 20 tables...</span>
-              </div>
-            ) : (
-              <div className="space-y-3 text-xs font-mono">
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
-                  <span>Engine: {diagnosticsData.database.engine}</span>
-                  <span className="text-emerald-400 font-bold">
-                    Total Persisted Rows: {diagnosticsData.database.totalRows}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto">
-                  {Object.entries(diagnosticsData.database.tables).map(
-                    ([table, count]) => (
-                      <div
-                        key={table}
-                        className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800"
-                      >
-                        <span className="text-zinc-300">{table}</span>
-                        <span className="text-white font-bold">{count}</span>
-                      </div>
-                    )
-                  )}
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between text-[11px]">
-                  <span>Worker Queue Pending: {diagnosticsData.workerQueue.pending}</span>
-                  <span>Completed: {diagnosticsData.workerQueue.completed}</span>
-                  <span>Dead-Letter: {diagnosticsData.workerQueue.deadLetter}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <DiagnosticsModal
+          loading={loadingDiagnostics}
+          data={diagnosticsData}
+          onClose={() => setShowDbDiagnosticsModal(false)}
+        />
       )}
     </div>
   );
