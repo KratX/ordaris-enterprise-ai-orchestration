@@ -121,9 +121,9 @@ export const ArenaResultsPanel: React.FC<ArenaResultsPanelProps> = ({
               </div>
               {lines.length ? (
                 <ul className="mt-2 space-y-1.5">
-                  {lines.map((line, index) => (
+                  {lines.map((line) => (
                     <li
-                      key={`${index}-${line}`}
+                      key={line}
                       className="text-xs text-zinc-200 whitespace-pre-wrap break-words"
                     >
                       {line}

@@ -52,8 +52,11 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
 
       <div className="space-y-3 text-xs">
         <div>
-          <label className="block text-zinc-300 mb-1">Agent Name</label>
+          <label htmlFor="create-agent-name" className="block text-zinc-300 mb-1">
+            Agent Name
+          </label>
           <input
+            id="create-agent-name"
             type="text"
             required
             value={name}
@@ -74,8 +77,11 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-zinc-300 mb-1">Agent Slug</label>
+          <label htmlFor="create-agent-slug" className="block text-zinc-300 mb-1">
+            Agent Slug
+          </label>
           <input
+            id="create-agent-slug"
             type="text"
             required
             value={slug}
@@ -86,8 +92,11 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-zinc-300 mb-1">Draft System Prompt</label>
+          <label htmlFor="create-agent-prompt" className="block text-zinc-300 mb-1">
+            Draft System Prompt
+          </label>
           <textarea
+            id="create-agent-prompt"
             rows={3}
             required
             value={prompt}
@@ -97,9 +106,9 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-zinc-300 mb-1.5">
+          <span className="block text-zinc-300 mb-1.5">
             ToolGateway Allowlist (`draftToolAllowlist`)
-          </label>
+          </span>
           <div className="flex flex-wrap gap-2">
             {(
               [

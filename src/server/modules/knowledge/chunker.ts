@@ -69,7 +69,14 @@ const PROMPT_INJECTION_RULES: ReadonlyArray<{
  * so user-supplied filenames are safe for display metadata and never usable for traversal.
  */
 export function sanitizeDisplayFilename(rawFilename: string): string {
-  const withoutNulls = rawFilename.replace(/[\0-\x1f\x7f]/g, '').trim();
+  let withoutNulls = '';
+  for (let i = 0; i < rawFilename.length; i += 1) {
+    const code = rawFilename.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) {
+      withoutNulls += rawFilename[i];
+    }
+  }
+  withoutNulls = withoutNulls.trim();
   const normalizedSlashes = withoutNulls.replace(/\\/g, '/');
   const segments = normalizedSlashes
     .split('/')

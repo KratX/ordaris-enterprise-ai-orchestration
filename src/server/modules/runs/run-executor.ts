@@ -1065,7 +1065,7 @@ export async function executeAgentRun(
       modelTurnNumber += 1;
       const turnStartPerf = performance.now();
 
-      let modelOutput;
+      let modelOutput: Awaited<ReturnType<ModelProvider['generate']>>;
       try {
         modelOutput = await modelProvider.generate({
           systemPrompt: snapshot.systemPrompt,

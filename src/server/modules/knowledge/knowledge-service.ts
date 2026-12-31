@@ -275,7 +275,7 @@ export async function ingestKnowledgeDocument(
     }
   }
 
-  let deterministicChunks;
+  let deterministicChunks: ReturnType<typeof chunkDocumentText>;
   try {
     deterministicChunks = chunkDocumentText(
       normalizedContent,
