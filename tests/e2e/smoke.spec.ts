@@ -41,9 +41,10 @@ test('operator console renders, navigates tabs, and toggles BYOK drawer', async 
     await page.keyboard.press('Escape');
   }
 
-  // Navigate across core workspace tabs
+  // Navigate across core workspace tabs in the left navigation rail
+  const navRail = page.locator('aside.ordaris-nav-rail');
   for (const label of [/Hybrid RAG/i, /Workflow/i, /Governance|Evals/i, /Engines/i, /Studio/i]) {
-    const tab = page.getByRole('button', { name: label }).first();
+    const tab = navRail.getByRole('button', { name: label }).first();
     if (await tab.isVisible()) {
       await tab.click();
     }

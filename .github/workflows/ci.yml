@@ -54,6 +54,9 @@ jobs:
       - name: Run Ordaris Runtime TypeScript & static lint check
         run: pnpm run lint
 
+      - name: Run Biome lint check
+        run: pnpm run lint:biome
+
       - name: Run Ordaris Runtime unit & security test suites
         run: |
           pnpm run test:unit

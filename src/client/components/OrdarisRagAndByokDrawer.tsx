@@ -206,6 +206,17 @@ export const SessionByokVaultDrawer: React.FC<SessionByokVaultDrawerProps> = ({
     text: string;
   } | null>(null);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const doFetch = apiFetch ?? fetch;
