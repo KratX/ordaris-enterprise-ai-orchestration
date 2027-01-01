@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Send External HTTPS Keep-Alive Request to Render Ingress
         env:
-          TARGET_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://ordaris-runtime.onrender.com/api/v1/health/live' }}
+          TARGET_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live' }}
         run: |
           echo "Pinging ${TARGET_HEALTH_URL} at $(date -u +"%Y-%m-%dT%H:%M:%SZ")..."
           HTTP_STATUS=$(curl -sS -o /tmp/health_resp.json -w "%{http_code}" \

@@ -1,22 +1,21 @@
-# Ordaris Runtime — Render.com 1-Click Free Web Service Blueprint (render.yaml)
-# 1-Click Deploy on Render: https://dashboard.render.com/select-repo?type=blueprint
+# Ordaris Runtime — Render.com Free Web Service Blueprint (render.yaml)
+# Targets the existing Docker web service: ordaris-enterprise-ai-orchestration
 
 services:
   - type: web
-    name: ordaris-runtime
-    runtime: node
+    name: ordaris-enterprise-ai-orchestration
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: oregon
     plan: free
-    buildCommand: npm install --legacy-peer-deps && npm run build
-    startCommand: npm start
     healthCheckPath: /api/v1/health/live
     envVars:
-      - key: NODE_VERSION
-        value: "22.14.0"
       - key: NODE_ENV
         value: production
-      - key: PUBLIC_DEMO_SANDBOX
-        value: "true"
       - key: SERVE_STATIC
+        value: "true"
+      - key: PUBLIC_DEMO_SANDBOX
         value: "true"
       - key: DEMO_MODE
         value: "true"
@@ -25,14 +24,24 @@ services:
       - key: DB_DRIVER
         value: pglite
       - key: PGLITE_DATA_DIR
-        value: dist/ordaris-db
+        value: /app/dist/ordaris-db
       - key: UPLOAD_DIR
-        value: .local/uploads
+        value: /app/.local/uploads
       - key: KEEP_ALIVE_URL
-        value: "https://ordaris-runtime.onrender.com"
+        value: "https://ordaris-enterprise-ai-orchestration.onrender.com"
       - key: KEEP_ALIVE_INTERVAL_MS
         value: "600000"
       - key: NODE_OPTIONS
         value: "--expose-gc --max-old-space-size=384"
       - key: AUTH_SECRET
         generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: XAI_API_KEY
+        sync: false

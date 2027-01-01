@@ -489,7 +489,7 @@ export async function startOrdarisServer(port = 3000) {
   const rawKeepAliveBase = (
     process.env.KEEP_ALIVE_URL ||
     process.env.RENDER_EXTERNAL_URL ||
-    (process.env.RENDER === 'true' ? 'https://ordaris-runtime.onrender.com' : '')
+    (process.env.RENDER === 'true' ? 'https://ordaris-enterprise-ai-orchestration.onrender.com' : '')
   )
     .trim()
     .replace(/\/+$/, '');
