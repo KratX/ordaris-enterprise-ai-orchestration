@@ -34,18 +34,31 @@ import {
   type RequiredByokEngineInfo,
 } from './client/components/OrdarisRagAndByokDrawer';
 import {
-  OrdarisWorkflowAndHitl,
   type WorkflowSummaryItem,
   type ApprovalQueueItem,
 } from './client/components/OrdarisWorkflowAndHitl';
 import {
-  OrdarisGovernanceAndFinopsPanel,
-  OrdarisEngineMatrixAndLogsPanel,
   type EvalSuiteItem,
   type UsageSummaryData,
   type AuditLedgerEvent,
   type WorkspaceMemberItem,
 } from './client/components/OrdarisGovernanceAndTelemetry';
+
+const OrdarisWorkflowAndHitl = React.lazy(() =>
+  import('./client/components/OrdarisWorkflowAndHitl').then((m) => ({
+    default: m.OrdarisWorkflowAndHitl,
+  }))
+);
+const OrdarisGovernanceAndFinopsPanel = React.lazy(() =>
+  import('./client/components/OrdarisGovernanceAndTelemetry').then((m) => ({
+    default: m.OrdarisGovernanceAndFinopsPanel,
+  }))
+);
+const OrdarisEngineMatrixAndLogsPanel = React.lazy(() =>
+  import('./client/components/EngineMatrixAndLogsPanel').then((m) => ({
+    default: m.OrdarisEngineMatrixAndLogsPanel,
+  }))
+);
 import {
   describeRunPhase,
   getArenaLineDifferences,
@@ -3783,76 +3796,100 @@ export function App() {
         )}
 
         {activeTab === 'workflow' && (
-          <OrdarisWorkflowAndHitl
-            activeActorId={activeActorId}
-            activeActorRole={activePersona.role}
-            activeOrgSlug={activePersona.orgSlug}
-            activeOrgName={activePersona.orgName}
-            workflows={workflows}
-            approvals={approvals}
-            selectedEngine={selectedEngine}
-            apiFetch={apiFetch}
-            onWorkspaceRefresh={fetchWorkspace}
-            onNotify={notify}
-            onSelectRunToInspect={(runId) => {
-              setInspectedRunId(runId);
-              setActiveTab('studio');
-              notify(
-                'Opened Run Trace in Agent Studio',
-                'info',
-                `Inspecting Run ID: ${runId}`
-              );
-            }}
-          />
+          <React.Suspense
+            fallback={
+              <div className="p-8 text-xs font-mono text-zinc-400">
+                Loading Workflows &amp; HITL panel...
+              </div>
+            }
+          >
+            <OrdarisWorkflowAndHitl
+              activeActorId={activeActorId}
+              activeActorRole={activePersona.role}
+              activeOrgSlug={activePersona.orgSlug}
+              activeOrgName={activePersona.orgName}
+              workflows={workflows}
+              approvals={approvals}
+              selectedEngine={selectedEngine}
+              apiFetch={apiFetch}
+              onWorkspaceRefresh={fetchWorkspace}
+              onNotify={notify}
+              onSelectRunToInspect={(runId) => {
+                setInspectedRunId(runId);
+                setActiveTab('studio');
+                notify(
+                  'Opened Run Trace in Agent Studio',
+                  'info',
+                  `Inspecting Run ID: ${runId}`
+                );
+              }}
+            />
+          </React.Suspense>
         )}
 
         {activeTab === 'governance' && (
-          <OrdarisGovernanceAndFinopsPanel
-            activeActorId={activeActorId}
-            activeActorRole={activePersona.role}
-            activeOrgSlug={activePersona.orgSlug}
-            activeOrgName={activePersona.orgName}
-            evalSuites={evalSuites}
-            usageSummary={usageSummary}
-            auditEvents={auditEvents}
-            members={members}
-            selectedEngine={selectedEngine}
-            byokProviders={byokProviders}
-            onSelectEngineWithByokGate={handleSelectEngineWithByokGate}
-            apiFetch={apiFetch}
-            onWorkspaceRefresh={fetchWorkspace}
-            onNotify={notify}
-            onSelectRunToInspect={(runId) => {
-              setInspectedRunId(runId);
-              setActiveTab('studio');
-              notify(
-                'Opened Run Trace in Agent Studio',
-                'info',
-                `Inspecting Run ID: ${runId}`
-              );
-            }}
-          />
+          <React.Suspense
+            fallback={
+              <div className="p-8 text-xs font-mono text-zinc-400">
+                Loading Governance &amp; FinOps panel...
+              </div>
+            }
+          >
+            <OrdarisGovernanceAndFinopsPanel
+              activeActorId={activeActorId}
+              activeActorRole={activePersona.role}
+              activeOrgSlug={activePersona.orgSlug}
+              activeOrgName={activePersona.orgName}
+              evalSuites={evalSuites}
+              usageSummary={usageSummary}
+              auditEvents={auditEvents}
+              members={members}
+              selectedEngine={selectedEngine}
+              byokProviders={byokProviders}
+              onSelectEngineWithByokGate={handleSelectEngineWithByokGate}
+              apiFetch={apiFetch}
+              onWorkspaceRefresh={fetchWorkspace}
+              onNotify={notify}
+              onSelectRunToInspect={(runId) => {
+                setInspectedRunId(runId);
+                setActiveTab('studio');
+                notify(
+                  'Opened Run Trace in Agent Studio',
+                  'info',
+                  `Inspecting Run ID: ${runId}`
+                );
+              }}
+            />
+          </React.Suspense>
         )}
 
         {activeTab === 'engines' && (
-          <OrdarisEngineMatrixAndLogsPanel
-            sessionId={sessionId}
-            activeActorId={activeActorId}
-            activeActorRole={activePersona.role}
-            activeOrgName={activePersona.orgName}
-            providers={byokProviders}
-            selectedEngine={selectedEngine}
-            onSelectEngine={(eng) => {
-              handleSelectEngineWithByokGate(eng, 'global');
-            }}
-            onOpenByokDrawer={() => {
-              setRequiredByokPrompt(null);
-              setByokDrawerOpen(true);
-            }}
-            onWorkspaceRefresh={fetchWorkspace}
-            apiFetch={apiFetch}
-            onNotify={notify}
-          />
+          <React.Suspense
+            fallback={
+              <div className="p-8 text-xs font-mono text-zinc-400">
+                Loading Engine Matrix &amp; Logs panel...
+              </div>
+            }
+          >
+            <OrdarisEngineMatrixAndLogsPanel
+              sessionId={sessionId}
+              activeActorId={activeActorId}
+              activeActorRole={activePersona.role}
+              activeOrgName={activePersona.orgName}
+              providers={byokProviders}
+              selectedEngine={selectedEngine}
+              onSelectEngine={(eng) => {
+                handleSelectEngineWithByokGate(eng, 'global');
+              }}
+              onOpenByokDrawer={() => {
+                setRequiredByokPrompt(null);
+                setByokDrawerOpen(true);
+              }}
+              onWorkspaceRefresh={fetchWorkspace}
+              apiFetch={apiFetch}
+              onNotify={notify}
+            />
+          </React.Suspense>
         )}
       </main>
       </div>

@@ -9,9 +9,9 @@ https://github.com/user-attachments/assets/7cd80eb7-cd62-40e0-9d44-458ede0721e5
 
 > ### 🌐 Live Hosted Deployment (Render Public Evaluation Sandbox)
 >
-> - **Interactive Operator Console (8-Persona Multi-Tenant Sandbox)**: **[https://ordaris-runtime.onrender.com](https://ordaris-runtime.onrender.com)**
-> - **Live Process Health Probe (`200 OK`)**: [`https://ordaris-runtime.onrender.com/api/v1/health/live`](https://ordaris-runtime.onrender.com/api/v1/health/live)
-> - **Database Readiness Probe (`SELECT 1`)**: [`https://ordaris-runtime.onrender.com/api/v1/health/ready`](https://ordaris-runtime.onrender.com/api/v1/health/ready)
+> - **Interactive Operator Console (8-Persona Multi-Tenant Sandbox)**: **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)**
+> - **Live Process Health Probe (`200 OK`)**: [`https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live`](https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live)
+> - **Database Readiness Probe (`SELECT 1`)**: [`https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/ready`](https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/ready)
 
 ---
 
@@ -75,21 +75,21 @@ Built under a strict **Zero-Required-Spend (`ADR-001`)** and **Defense-in-Depth 
   - `Dockerfile` automatically generates a fresh 256-bit CSPRNG `AUTH_SECRET` (`crypto.randomBytes(32).toString('hex')`) at container startup if `-e AUTH_SECRET=...` was not explicitly supplied, and `env.ts` generates a random per-process 256-bit CSPRNG secret in non-production environments—ensuring no instance ever runs with a static or forgeable signing secret.
 - **Locked-Down by Default (`PUBLIC_DEMO_SANDBOX=false`) vs. Render Blueprint Public Demo (`PUBLIC_DEMO_SANDBOX=true`)**:
   - **Production Lockdown (Default for `npm start`, `SERVE_STATIC=true`, and `Dockerfile`)**: `PUBLIC_DEMO_SANDBOX` defaults to `false` and `DEMO_MODE` defaults to `false` in production. Setting `DEMO_MODE=false` always disables demo mode even if `PUBLIC_DEMO_SANDBOX=true` was set. All `x-actor-id` demo headers and unauthenticated persona token minting are rejected (`403 Forbidden`), requiring a signed `HS256` JWT (`Authorization: Bearer <token>` or `ordaris_session` cookie) or `x-auth-secret`.
-  - **Public Demo Sandbox (Opt-in via `render.yaml` on `ordaris-runtime.onrender.com`)**: Explicitly sets `NODE_ENV=production`, `PUBLIC_DEMO_SANDBOX=true`, and `DEMO_MODE=true`. Allows unauthenticated visitors to evaluate the 8 pre-seeded sandbox personas (`x-actor-id` or `POST /api/v1/auth/token` with `personaId`) and re-seed the demo workspace. Arbitrary `{ userId, organizationId }` token minting without `x-auth-secret` is blocked (`403 DEMO_AUTH_RESTRICTED_TO_SANDBOX_PERSONAS`).
+  - **Public Demo Sandbox (Opt-in via `render.yaml` on `ordaris-enterprise-ai-orchestration.onrender.com`)**: Explicitly sets `NODE_ENV=production`, `PUBLIC_DEMO_SANDBOX=true`, and `DEMO_MODE=true`. Allows unauthenticated visitors to evaluate the 8 pre-seeded sandbox personas (`x-actor-id` or `POST /api/v1/auth/token` with `personaId`) and re-seed the demo workspace. Arbitrary `{ userId, organizationId }` token minting without `x-auth-secret` is blocked (`403 DEMO_AUTH_RESTRICTED_TO_SANDBOX_PERSONAS`).
 
 ### Option A: 1-Click Render Blueprint (`render.yaml`)
 
 The repository includes a pre-configured [`render.yaml`](render.yaml) Blueprint and [`.npmrc`](.npmrc) (`legacy-peer-deps=true`) for zero-cost deployment on **Render.com**:
 
 1. Push this repository to GitHub and open **[Render Blueprints](https://dashboard.render.com/select-repo?type=blueprint)**.
-2. Set **Blueprint Name** to `ordaris-runtime-platform` (this deploys the web service `ordaris-runtime` at **[https://ordaris-runtime.onrender.com](https://ordaris-runtime.onrender.com)**).
+2. Set **Blueprint Name** to `ordaris-runtime-platform` (this deploys the web service `ordaris-runtime` at **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)**).
 3. Render automatically runs:
    - **Build Command**: `npm install --legacy-peer-deps && npm run build` (builds static frontend assets to `dist/`, bundles `dist/server.js`, and pre-seeds `dist/ordaris-db` + `dist/ordaris-db-seed.tar.gz` during build).
    - **Start Command**: `npm start` (`SERVE_STATIC=true node --liftoff-only --no-wasm-tier-up --expose-gc --max-old-space-size=192 --max-semi-space-size=8 dist/server.js`).
    - **Health Check Path**: `/api/v1/health/live`
    - **Low-Memory 512Mi Free-Tier Optimization (`server.ts`)**: Repairs stripped empty `PGDATA` directories before startup, tunes `postgresql.conf` (`max_connections=10`, `shared_buffers=1MB`), disables V8 background WASM TurboFan tier-up (`--liftoff-only --no-wasm-tier-up` on the `node` CLI while keeping `NODE_OPTIONS="--expose-gc --max-old-space-size=384"` valid for Node 22/24), and keeps steady-state RSS around **~135–165 MiB** on Render Free Tier.
    - **3-Layer Anti-Spin-Down Keep-Alive (Preventing Render 15m Idle Sleep)**:
-     1. **External GitHub Actions Cron (`.github/workflows/keep-alive.yml`)**: Pings `https://ordaris-runtime.onrender.com/api/v1/health/live` from an external GitHub runner every 10 minutes (`*/10 * * * *`) with automatic retries.
+     1. **External GitHub Actions Cron (`.github/workflows/keep-alive.yml`)**: Pings `https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live` from an external GitHub runner every 10 minutes (`*/10 * * * *`) with automatic retries.
      2. **Outbound Edge Self-Ping (`server.ts` + `KEEP_ALIVE_URL` in `render.yaml`)**: Sends an outbound HTTPS request through Render's external ingress router every 10 minutes (`600000ms`).
      3. **Browser Tab Heartbeat (`src/App.tsx`)**: Pings `/api/v1/health/live` every 4 minutes while an operator console tab is open.
 
@@ -120,7 +120,7 @@ docker run --rm -p 3000:3000 \
   4. **HTTP API & Worker Integration Suite**: Runs `pnpm run test:integration` (`34/34` tests).
   5. **Multi-Tenant Database Seed & Production Build**: Runs `pnpm run seed` and `pnpm run build` (`dist/index.html` + `dist/server.js`).
 - **GitHub Actions Keep-Alive Workflow (`.github/workflows/keep-alive.yml` — `Render Free-Tier Keep-Alive Heartbeat`)**:
-  - Scheduled `*/10 * * * *` cron job (plus `workflow_dispatch`) that sends an external HTTPS `GET` request to `https://ordaris-runtime.onrender.com/api/v1/health/live` so Render's 15-minute Free Tier idle timer never spins the service down.
+  - Scheduled `*/10 * * * *` cron job (plus `workflow_dispatch`) that sends an external HTTPS `GET` request to `https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live` so Render's 15-minute Free Tier idle timer never spins the service down.
 - **GitHub Secret Scanning Configuration (`.github/secret_scanning.yml`)**:
   - Configures `paths-ignore` for `tests/**`, `**/*.test.ts`, and `**/*.spec.ts`, paired with automated test verification (`CI-001 & SEC-SCAN-001` in `tests/unit/env.test.ts`) ensuring all test fixtures use non-triggering synthetic tokens (`gm_test_*`, `oa_test_*`, `cl_test_*`, `or_test_*`, `gk_test_*`).
 
@@ -128,7 +128,7 @@ docker run --rm -p 3000:3000 \
 
 ## 4. 8-Persona Multi-Tenant RBAC Matrix
 
-Switch personas instantaneously in the top header (`x-actor-id` header) at **[https://ordaris-runtime.onrender.com](https://ordaris-runtime.onrender.com)** or `http://localhost:3000` to verify tenant isolation and role boundaries:
+Switch personas instantaneously in the top header (`x-actor-id` header) at **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)** or `http://localhost:3000` to verify tenant isolation and role boundaries:
 
 | Persona ID    | Display Name    | Organization          | Role        | Allowed Permissions | Key Capabilities & Restrictions                                                                       |
 | :------------ | :-------------- | :-------------------- | :---------- | :-----------------: | :---------------------------------------------------------------------------------------------------- |
@@ -147,7 +147,7 @@ Switch personas instantaneously in the top header (`x-actor-id` header) at **[ht
 
 ```mermaid
 flowchart TB
-  subgraph Browser["React 19 Operator Console (https://ordaris-runtime.onrender.com | http://localhost:3000)"]
+  subgraph Browser["React 19 Operator Console (https://ordaris-enterprise-ai-orchestration.onrender.com | http://localhost:3000)"]
     HEADER["8-Persona RBAC Switcher + Session BYOK Drawer + 3-Choice Reset"]
     TABS["5-Tab Workspace: Studio | RAG | Workflow & HITL | Evals, FinOps & Security | Engines & Logs"]
   end
@@ -238,7 +238,7 @@ pnpm run seed
 pnpm dev
 ```
 
-- Open `http://localhost:3000` (or visit **[https://ordaris-runtime.onrender.com](https://ordaris-runtime.onrender.com)**) to launch the **Ordaris Runtime `v1.0.0-demo` Operator Console**.
+- Open `http://localhost:3000` (or visit **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)**) to launch the **Ordaris Runtime `v1.0.0-demo` Operator Console**.
 - Follow the built-in **5-Step Interactive Evaluator Walkthrough** banner at the top of the workspace.
 
 ---
@@ -301,7 +301,7 @@ Detailed engineering documentation lives in `/docs`:
 
 | Milestone                   |        Status        | Scope Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | :-------------------------- | :------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`v1.0.0-demo` (Current)** | **Built & Verified** | Hosted Render deployment (`https://ordaris-runtime.onrender.com`), 2-tenant / 8-persona 28-permission RBAC, composite SQL foreign keys, dual external PostgreSQL (`pg.Pool`) + PGlite adapter, Session AES-256-GCM BYOK Vault with CSPRNG fail-closed tokens, 6-engine 3-tier AI factory with per-job `execution_config`, worker lease heartbeats & single-worker CAS guard, bounded tool gateway (zero `eval()`), hybrid `tsvector` + cosine RAG (unified 10 MiB `MAX_UPLOAD_BYTES`), 3-color DFS workflow DAG & HITL gates, `v1`-vs-`v2` eval harness, 2-engine Arena, 3-choice sandbox reset, 5-tab React 19 UI (`109/109` tests passing). |
+| **`v1.0.0-demo` (Current)** | **Built & Verified** | Hosted Render deployment (`https://ordaris-enterprise-ai-orchestration.onrender.com`), 2-tenant / 8-persona 28-permission RBAC, composite SQL foreign keys, dual external PostgreSQL (`pg.Pool`) + PGlite adapter, Session AES-256-GCM BYOK Vault with CSPRNG fail-closed tokens, 6-engine 3-tier AI factory with per-job `execution_config`, worker lease heartbeats & single-worker CAS guard, bounded tool gateway (zero `eval()`), hybrid `tsvector` + cosine RAG (unified 10 MiB `MAX_UPLOAD_BYTES`), 3-color DFS workflow DAG & HITL gates, `v1`-vs-`v2` eval harness, 2-engine Arena, 3-choice sandbox reset, 5-tab React 19 UI (`109/109` tests passing). |
 | **`v1.1` (Planned)**        |       Planned        | OAuth 2.0 / OIDC & SAML SSO session authentication (`DEMO_MODE=false`), persistent KMS envelope-encrypted tenant API key vault (`AWS KMS` / `GCP Cloud KMS`), and prefix-tagged (`ord_live_...`) machine-to-machine bearer tokens.                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **`v1.2` (Planned)**        |       Planned        | Native `pgvector` HNSW index migration for external PostgreSQL 16, asynchronous worker-backed PDF/CSV ingestion with SSE chunk progress, and chunk-level sensitivity ACL tags.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **`v1.3` (Planned)**        |       Planned        | OpenTelemetry (`OTLP`) distributed trace propagation across HTTP -> `job_queue` -> worker -> LLM provider, `HMAC-SHA256` signed outbound webhooks (Slack/PagerDuty/Jira), and live token delta streaming over SSE.                                                                                                                                                                                                                                                                                                                                                                                                                            |
