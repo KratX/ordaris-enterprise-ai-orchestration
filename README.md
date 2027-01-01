@@ -77,16 +77,16 @@ Built under a strict **Zero-Required-Spend (`ADR-001`)** and **Defense-in-Depth 
   - **Production Lockdown (Default for `npm start`, `SERVE_STATIC=true`, and `Dockerfile`)**: `PUBLIC_DEMO_SANDBOX` defaults to `false` and `DEMO_MODE` defaults to `false` in production. Setting `DEMO_MODE=false` always disables demo mode even if `PUBLIC_DEMO_SANDBOX=true` was set. All `x-actor-id` demo headers and unauthenticated persona token minting are rejected (`403 Forbidden`), requiring a signed `HS256` JWT (`Authorization: Bearer <token>` or `ordaris_session` cookie) or `x-auth-secret`.
   - **Public Demo Sandbox (Opt-in via `render.yaml` on `ordaris-enterprise-ai-orchestration.onrender.com`)**: Explicitly sets `NODE_ENV=production`, `PUBLIC_DEMO_SANDBOX=true`, and `DEMO_MODE=true`. Allows unauthenticated visitors to evaluate the 8 pre-seeded sandbox personas (`x-actor-id` or `POST /api/v1/auth/token` with `personaId`) and re-seed the demo workspace. Arbitrary `{ userId, organizationId }` token minting without `x-auth-secret` is blocked (`403 DEMO_AUTH_RESTRICTED_TO_SANDBOX_PERSONAS`).
 
-### Option A: 1-Click Render Blueprint (`render.yaml`)
+### Option A: Render Docker Web Service & Blueprint (`render.yaml`)
 
-The repository includes a pre-configured [`render.yaml`](render.yaml) Blueprint and [`.npmrc`](.npmrc) (`legacy-peer-deps=true`) for zero-cost deployment on **Render.com**:
+The repository includes a [`render.yaml`](render.yaml) Blueprint targeting the live Docker web service **`ordaris-enterprise-ai-orchestration`** on **Render.com**:
 
-1. Push this repository to GitHub and open **[Render Blueprints](https://dashboard.render.com/select-repo?type=blueprint)**.
-2. Set **Blueprint Name** to `ordaris-runtime-platform` (this deploys the web service `ordaris-runtime` at **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)**).
-3. Render automatically runs:
-   - **Build Command**: `npm install --legacy-peer-deps && npm run build` (builds static frontend assets to `dist/`, bundles `dist/server.js`, and pre-seeds `dist/ordaris-db` + `dist/ordaris-db-seed.tar.gz` during build).
-   - **Start Command**: `npm start` (`SERVE_STATIC=true node --liftoff-only --no-wasm-tier-up --expose-gc --max-old-space-size=192 --max-semi-space-size=8 dist/server.js`).
+1. Live deployment URL: **[https://ordaris-enterprise-ai-orchestration.onrender.com](https://ordaris-enterprise-ai-orchestration.onrender.com)**.
+2. Runtime & Blueprint spec:
+   - **Runtime**: `docker` (`./Dockerfile`, non-root `USER node`, `pnpm@12.31.0 --frozen-lockfile`)
+   - **Region / Plan**: `oregon` / `free`
    - **Health Check Path**: `/api/v1/health/live`
+   - **Active Free Server Keys**: `GEMINI_API_KEY` and `OPENROUTER_API_KEY` (with `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and `XAI_API_KEY` left unset so users supply their own keys in the Session BYOK Vault).
    - **Low-Memory 512Mi Free-Tier Optimization (`server.ts`)**: Repairs stripped empty `PGDATA` directories before startup, tunes `postgresql.conf` (`max_connections=10`, `shared_buffers=1MB`), disables V8 background WASM TurboFan tier-up (`--liftoff-only --no-wasm-tier-up` on the `node` CLI while keeping `NODE_OPTIONS="--expose-gc --max-old-space-size=384"` valid for Node 22/24), and keeps steady-state RSS around **~135–165 MiB** on Render Free Tier.
    - **3-Layer Anti-Spin-Down Keep-Alive (Preventing Render 15m Idle Sleep)**:
      1. **External GitHub Actions Cron (`.github/workflows/keep-alive.yml`)**: Pings `https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live` from an external GitHub runner every 10 minutes (`*/10 * * * *`) with automatic retries.
@@ -115,10 +115,10 @@ docker run --rm -p 3000:3000 \
 
 - **GitHub Actions CI Workflow (`.github/workflows/ci.yml` — `Ordaris Runtime CI`)**:
   1. **Secret-Pattern & Branding Hygiene Check**: Fails the build if any real or synthetic provider key prefix or legacy branding appears in source, test, or documentation files.
-  2. **TypeScript Verification**: Runs `pnpm run typecheck` (`tsc --noEmit`).
-  3. **Unit & Security Test Suite**: Runs `pnpm run test:unit` and `pnpm run test:security` (`75/75` tests).
-  4. **HTTP API & Worker Integration Suite**: Runs `pnpm run test:integration` (`34/34` tests).
-  5. **Multi-Tenant Database Seed & Production Build**: Runs `pnpm run seed` and `pnpm run build` (`dist/index.html` + `dist/server.js`).
+  2. **Strict `pnpm 12.31.0` Install**: Installs dependencies from `pnpm-lock.yaml` with `pnpm install --frozen-lockfile` (read from `packageManager` in `package.json`).
+  3. **TypeScript, Static Hygiene & Biome Checks**: Runs `pnpm run lint` (`tsc --noEmit && node scripts/lint-check.mjs`) and `pnpm run lint:biome` (Biome `2.6.12`, `0` errors across `82` files).
+  4. **Unit, Security & Integration Test Suites**: Runs `pnpm run test:unit`, `pnpm run test:security`, and `pnpm run test:integration` (**`114/114`** tests passing).
+  5. **Multi-Tenant Database Seed & Production Build**: Runs `pnpm run seed` and `pnpm run build` (code-split Vite `dist/` with `React.lazy()` tabs + `dist/server.js` + pre-seeded `dist/ordaris-db`).
 - **GitHub Actions Keep-Alive Workflow (`.github/workflows/keep-alive.yml` — `Render Free-Tier Keep-Alive Heartbeat`)**:
   - Scheduled `*/10 * * * *` cron job (plus `workflow_dispatch`) that sends an external HTTPS `GET` request to `https://ordaris-enterprise-ai-orchestration.onrender.com/api/v1/health/live` so Render's 15-minute Free Tier idle timer never spins the service down.
 - **GitHub Secret Scanning Configuration (`.github/secret_scanning.yml`)**:
@@ -192,14 +192,12 @@ flowchart TB
 ### Prerequisites
 
 - **Node.js** `>= 20` (Node 22 / 24 supported)
-- **pnpm** `>= 10` (or `npm`)
+- **pnpm** `12.31.0` (`packageManager` pinned in `package.json`)
 
 ### 1. Install Dependencies
 
 ```bash
-pnpm install
-# or with npm:
-npm install --legacy-peer-deps
+pnpm install --frozen-lockfile
 ```
 
 ### 2. Optional: Configure `.env`
@@ -210,18 +208,21 @@ cp .env.example .env
 
 _(No API keys are required in `.env`—Ordaris Runtime boots cleanly in `AI_MODE=demo` and allows adding keys per browser session in the UI's **Session BYOK Vault** drawer.)_
 
-### 3. Run Strict TypeScript Verification
+### 3. Run TypeScript, Static Security & Biome Checks
 
 ```bash
-pnpm run typecheck
+pnpm run lint
+pnpm run lint:biome
 ```
 
-### 4. Run the Automated Test Matrix (`109/109` Passing Across `21` Suites)
+### 4. Run the Automated Test Matrix (`114/114` Unit/Integration/Security + `3/3` Playwright E2E)
 
-Runs all unit, AES-256-GCM vault, 28-permission RBAC, PostgreSQL composite FK constraint, worker lease heartbeat, CI/secret-scanning hygiene, and HTTP API/worker integration tests in-process:
+Runs all unit, AES-256-GCM vault, CSP/OAuth CSRF/rate-limit/body-limit security, PostgreSQL `RateLimitStore` & opt-in `pgvector` HNSW checks, 28-permission RBAC, composite FK constraint, worker lease heartbeat, CI/secret-scanning hygiene, and HTTP API/worker integration tests in-process:
 
 ```bash
 pnpm test
+# Optional Playwright E2E smoke tests using installed Chrome:
+pnpm run build && pnpm run test:e2e
 ```
 
 ### 5. Seed the Flagship Multi-Tenant Workspace
@@ -301,7 +302,7 @@ Detailed engineering documentation lives in `/docs`:
 
 | Milestone                   |        Status        | Scope Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | :-------------------------- | :------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`v1.0.0-demo` (Current)** | **Built & Verified** | Hosted Render deployment (`https://ordaris-enterprise-ai-orchestration.onrender.com`), 2-tenant / 8-persona 28-permission RBAC, composite SQL foreign keys, dual external PostgreSQL (`pg.Pool`) + PGlite adapter, Session AES-256-GCM BYOK Vault with CSPRNG fail-closed tokens, 6-engine 3-tier AI factory with per-job `execution_config`, worker lease heartbeats & single-worker CAS guard, bounded tool gateway (zero `eval()`), hybrid `tsvector` + cosine RAG (unified 10 MiB `MAX_UPLOAD_BYTES`), 3-color DFS workflow DAG & HITL gates, `v1`-vs-`v2` eval harness, 2-engine Arena, 3-choice sandbox reset, 5-tab React 19 UI (`109/109` tests passing). |
+| **`v1.0.0-demo` (Current)** | **Built & Verified** | Hosted Render Docker deployment (`https://ordaris-enterprise-ai-orchestration.onrender.com`), 2-tenant / 8-persona 28-permission RBAC, composite SQL foreign keys, dual external PostgreSQL (`pg.Pool`) + PGlite adapter with shared `PgDatabase` type, opt-in `pgvector` HNSW migration helper, Session AES-256-GCM BYOK Vault (with `Escape`-close), 6-engine 3-tier AI factory with per-job `execution_config` & `requestId` tracing, CSP/security headers/HSTS, strict OAuth CSRF cookie binding + 10s timeouts, pluggable in-memory & PostgreSQL `RateLimitStore`, scoped `1mb`/`10mb` JSON limits, async rotating logs + `LOG_FORMAT=json`, modular route/UI architecture with `React.lazy()` code-splitting (`375.99 kB` main chunk), `pnpm 12.31.0`, Biome `2.6.12` (`0` errors), **`114/114`** tests + **`3/3`** Playwright E2E smoke tests passing. |
 | **`v1.1` (Planned)**        |       Planned        | OAuth 2.0 / OIDC & SAML SSO session authentication (`DEMO_MODE=false`), persistent KMS envelope-encrypted tenant API key vault (`AWS KMS` / `GCP Cloud KMS`), and prefix-tagged (`ord_live_...`) machine-to-machine bearer tokens.                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **`v1.2` (Planned)**        |       Planned        | Native `pgvector` HNSW index migration for external PostgreSQL 16, asynchronous worker-backed PDF/CSV ingestion with SSE chunk progress, and chunk-level sensitivity ACL tags.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **`v1.3` (Planned)**        |       Planned        | OpenTelemetry (`OTLP`) distributed trace propagation across HTTP -> `job_queue` -> worker -> LLM provider, `HMAC-SHA256` signed outbound webhooks (Slack/PagerDuty/Jira), and live token delta streaming over SSE.                                                                                                                                                                                                                                                                                                                                                                                                                            |
