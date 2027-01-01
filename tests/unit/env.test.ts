@@ -404,7 +404,7 @@ test('CI-001 & SEC-SCAN-001: repository files contain zero secret-scanner-trigge
   assert.match(String(pkgJson.dependencies?.esbuild ?? ''), />=0\.25\.0|0\.28\.0/);
 
   const readmeContent = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
-  assert.match(readmeContent, /https:\/\/ordaris-runtime\.onrender\.com/);
+  assert.match(readmeContent, /https:\/\/ordaris-enterprise-ai-orchestration\.onrender\.com/);
   assert.equal(scannerRegex.test(readmeContent), false, 'README.md must not contain secret-scanner-triggering keys');
   assert.equal(legacyBrandRegex.test(readmeContent), false, 'README.md must not reference legacy branding');
 });
